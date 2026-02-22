@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>ML Draft Recommendation System By Oggyno</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ════ HEADER ════ -->
+  <header>
+    <div class="logo">⚔ ML Draft Recommendation System By Oggyno ⚔</div>
+    <div class="sub">Smart Counter · Lane Coverage · Playstyle Detection · Auto Team Balance · Season 2026</div>
+  </header>
+
+  <!-- ════ MOBILE TAB NAV ════ -->
+  <div class="mobile-tabs">
+    <div class="tabs">
+      <button class="mtab active"  onclick="switchTab('left')">⚔ Draft</button>
+      <button class="mtab"         onclick="switchTab('center')">🎯 Counter</button>
+      <button class="mtab"         onclick="switchTab('right')">⚖ Balance</button>
+      <button class="mtab"         onclick="switchTab('left');document.getElementById('ban-pnl').scrollIntoView({behavior:'smooth'})">🚫 Ban</button>
+    </div>
+  </div>
+
+  <!-- ════ 3-COLUMN LAYOUT ════ -->
+  <div class="layout">
+
+    <!-- ── LEFT: DRAFT BOARD + HERO PICKER ── -->
+    <div class="col-left active">
+
+      <!-- Ban Phase -->
+      <div class="pnl" id="ban-pnl">
+        <div class="ban-header">
+          <div class="ban-title-row">
+            <span class="ban-title">🚫 BAN PHASE</span>
+            <div class="rank-selector">
+              <span class="rank-lbl">Rank:</span>
+              <button class="rank-btn active" onclick="setRank('epic',this)">
+                <img src="images/epic.png" class="rank-icon" alt="Epic"> Epic
+              </button>
+              <button class="rank-btn" onclick="setRank('legend',this)">
+                <img src="images/legend.png" class="rank-icon" alt="Legend"> Legend
+              </button>
+              <button class="rank-btn" onclick="setRank('mythic',this)">
+                <img src="images/mythic.png" class="rank-icon" alt="Mythic"> Mythic
+              </button>
+            </div>
+          </div>
+          <div class="ban-info" id="ban-info">Epic: Ban 3 hero per tim</div>
+        </div>
+        <div class="ban-area">
+          <div class="ban-row">
+            <div class="ban-team-lbl e">MUSUH BAN</div>
+            <div class="ban-slots" id="ebanslots"></div>
+          </div>
+          <div class="ban-row" style="margin-top:8px">
+            <div class="ban-team-lbl a">TIM KAMU BAN</div>
+            <div class="ban-slots" id="abanslots"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Draft Board -->
+      <div class="pnl">
+        <div class="mbar">
+          <span class="mlbl">Sedang Memilih:</span>
+          <div class="mbtns">
+            <button class="mbtn ae"  id="modeE"  onclick="setMode('enemy')">⚔ Musuh</button>
+            <button class="mbtn"     id="modeA"  onclick="setMode('ally')">🛡 Tim</button>
+            <button class="mbtn ban-e" id="modeBE" onclick="setMode('ban-enemy')">🚫 Ban Musuh</button>
+            <button class="mbtn ban-a" id="modeBA" onclick="setMode('ban-ally')">🚫 Ban Tim</button>
+          </div>
+        </div>
+        <div class="draft-area">
+          <div class="dlbl e">▲ ENEMY <span class="cnt" id="ecnt">0/5</span></div>
+          <div class="slots" id="eslots"></div>
+          <div class="vsdiv">— VS —</div>
+          <div class="dlbl a">▼ TIM KAMU <span class="cnt" id="acnt">0/5</span></div>
+          <div class="slots" id="aslots"></div>
+        </div>
+      </div>
+
+      <!-- Hero Picker -->
+      <div class="pnl">
+        <div class="phd"><span class="dot"></span>PILIH HERO</div>
+        <div class="sb">
+          <input class="sinp" id="hs" placeholder="🔍 Cari nama hero..." oninput="renderHG()">
+        </div>
+        <div class="rtabs">
+          <button class="rtab on"  onclick="setR('all',this)">Semua</button>
+          <button class="rtab"     onclick="setR('Assassin',this)">Assassin</button>
+          <button class="rtab"     onclick="setR('Mage',this)">Mage</button>
+          <button class="rtab"     onclick="setR('Tank',this)">Tank</button>
+          <button class="rtab"     onclick="setR('Fighter',this)">Fighter</button>
+          <button class="rtab"     onclick="setR('Marksman',this)">Marksman</button>
+          <button class="rtab"     onclick="setR('Support',this)">Support</button>
+        </div>
+        <div class="ltabs">
+          <button class="ltab on"  onclick="setL('all',this)">🗺 Semua</button>
+          <button class="ltab"     onclick="setL('gold',this)"><img src="images/gold.png" class="lane-icon-tab"> Gold</button>
+          <button class="ltab"     onclick="setL('exp',this)"><img src="images/exp.png" class="lane-icon-tab"> EXP</button>
+          <button class="ltab"     onclick="setL('jungler',this)"><img src="images/jungler.png" class="lane-icon-tab"> Jungle</button>
+          <button class="ltab"     onclick="setL('roam',this)"><img src="images/roam.png" class="lane-icon-tab"> Roam</button>
+          <button class="ltab"     onclick="setL('mid',this)"><img src="images/mid.png" class="lane-icon-tab"> Mid</button>
+        </div>
+        <div class="hgrid" id="hgrid"></div>
+      </div>
+
+    </div><!-- /col-left -->
+
+    <!-- ── CENTER: STRATEGY BANNER + COUNTER CARDS ── -->
+    <div class="col-center">
+      <div class="ccol" id="ccol">
+        <div class="empty-c">
+          <div class="ei">🎯</div>
+          <div>Pilih hero musuh untuk melihat<br>counter terbaik &amp; analisis strategi</div>
+        </div>
+      </div>
+    </div><!-- /col-center -->
+
+    <!-- ── RIGHT: TEAM BALANCE + SMART REC ── -->
+    <div class="col-right">
+
+      <!-- Ally Team Display -->
+      <div class="pnl">
+        <div class="phd"><span class="dot"></span>TIM KAMU</div>
+        <div class="apslots" id="apslots">
+          <span style="color:var(--muted);font-size:0.62rem;font-family:Rajdhani;letter-spacing:2px">Belum ada hero dipilih...</span>
+        </div>
+      </div>
+
+      <!-- Role Balance -->
+      <div class="pnl">
+        <div class="phd"><span class="dot"></span>ROLE BALANCE</div>
+        <div class="padded">
+          <div class="sectitle">Lane Coverage</div>
+          <div id="lanebal"></div>
+        </div>
+        <div class="padded" style="padding-top:0">
+          <div class="sectitle">Komposisi Per Role</div>
+          <div id="rolebal"></div>
+        </div>
+        <div class="padded" style="padding-top:0">
+          <div class="score-card">
+            <div class="sectitle" style="margin-bottom:4px">Skor Keseimbangan Tim</div>
+            <div class="score-bar">
+              <div class="score-fill" id="scfill" style="width:0%"></div>
+            </div>
+            <div class="score-labels">
+              <span class="l">Tidak Seimbang</span>
+              <span class="v" id="scval">—</span>
+              <span class="l">Sempurna</span>
+            </div>
+          </div>
+        </div>
+        <div class="padded" style="padding-top:0" id="statuslist"></div>
+      </div>
+
+      <!-- Win Rate Estimator -->
+      <div class="pnl" id="wr-pnl">
+        <div class="phd"><span class="dot"></span>WIN RATE ESTIMATOR</div>
+        <div class="padded" id="wrpanel" style="padding-top:12px">
+          <div style="color:var(--muted);font-size:0.75rem;font-family:Rajdhani;letter-spacing:2px;text-align:center;padding:10px 0">
+            Lengkapi kedua tim untuk melihat prediksi...
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Recommendations -->
+      <div class="pnl">
+        <div class="phd"><span class="dot"></span>REKOMENDASI CERDAS</div>
+        <div class="padded" id="reclist" style="padding-top:10px">
+          <div style="color:var(--muted);font-size:0.62rem;font-family:Rajdhani;letter-spacing:2px">
+            Pilih hero musuh dulu untuk melihat rekomendasi...
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /col-right -->
+
+  </div><!-- /layout -->
+</div><!-- /wrap -->
+
+<script src="app.js"></script>
+</body>
+</html>
